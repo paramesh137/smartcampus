@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCampus+ | AI-Powered Campus Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2236;
+  --card: #151e2e;
+  --card2: #1c2840;
+  --accent: #6c63ff;
+  --accent2: #00d4ff;
+  --accent3: #ff6b6b;
+  --green: #00e676;
+  --amber: #ffb300;
+  --pink: #f472b6;
+  --text: #e8eaf0;
+  --text2: #8892a4;
+  --text3: #4a5568;
+  --border: rgba(108,99,255,0.15);
+  --border2: rgba(255,255,255,0.06);
+  --glow: 0 0 30px rgba(108,99,255,0.15);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --sidebar-w: 240px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+button { cursor: pointer; font-family: var(--font-body); }
+input, select, textarea { font-family: var(--font-body); }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { from { background-position: -200% center; } to { background-position: 200% center; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(108,99,255,0.2); } 50% { box-shadow: 0 0 40px rgba(108,99,255,0.4); } }
+@keyframes badge { 0% { transform: scale(0); } 80% { transform: scale(1.2); } 100% { transform: scale(1); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes scanLine { from { top: -2px; } to { top: 100%; } }
+
+.fade-in { animation: fadeIn 0.5s ease forwards; }
+.slide-in { animation: slideIn 0.4s ease forwards; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ===== APP SHELL ===== */
+#app { min-height: 100vh; }
+.screen { display: none !important; min-height: 100vh; }
+.screen.active { display: flex !important; }
+
+/* ===== AUTH SCREENS ===== */
+.auth-screen {
+  background: var(--bg);
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.auth-screen::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(108,99,255,0.12) 0%, transparent 70%);
+  top: -200px; left: -200px;
+  pointer-events: none;
+}
+.auth-screen::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+  bottom: -100px; right: -100px;
+  pointer-events: none;
+}
+.auth-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  position: relative;
+  z-index: 1;
+}
+.auth-right {
+  width: 420px;
+  background: var(--card);
+  border-left: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  position: relative;
+}
+.auth-brand { text-align: center; }
+.auth-brand .logo { font-family: var(--font-head); font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.auth-brand .tagline { color: var(--text2); margin-top: 0.5rem; font-size: 0.9rem; }
+.auth-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; max-width: 480px; }
+.auth-stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; animation: float 4s ease-in-out infinite; }
+.auth-stat-card:nth-child(2) { animation-delay: 1s; }
+.auth-stat-card:nth-child(3) { animation-delay: 2s; }
+.auth-stat-card:nth-child(4) { animation-delay: 3s; }
+.auth-stat-card .val { font-family: var(--font-head); font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.auth-stat-card .lbl { color: var(--text2); font-size: 0.8rem; margin-top: 0.25rem; }
+
+.auth-form h2 { font-family: var(--font-head); font-size: 1.6rem; font-weight: 700; margin-bottom: 0.25rem; }
+.auth-form p { color: var(--text2); font-size: 0.85rem; margin-bottom: 2rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.8rem; color: var(--text2); margin-bottom: 0.4rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.form-group input, .form-group select {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+}
+.form-group select option { background: var(--bg2); }
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), #8b85ff);
+  border: none;
+  border-radius: 10px;
+  padding: 0.85rem;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  margin-top: 0.5rem;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(108,99,255,0.35); }
+.btn-primary:active { transform: translateY(0); }
+.auth-switch { margin-top: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text2); }
+.auth-switch a { color: var(--accent2); text-decoration: none; cursor: pointer; }
+.auth-switch a:hover { text-decoration: underline; }
+.demo-hint { margin-top: 1.5rem; background: rgba(108,99,255,0.08); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.demo-hint p { font-size: 0.78rem; color: var(--text2); margin-bottom: 0.5rem; }
+.demo-hint code { background: var(--bg); padding: 0.2rem 0.5rem; border-radius: 5px; font-size: 0.75rem; color: var(--accent2); display: block; margin-bottom: 0.25rem; }
+
+/* ===== MAIN APP ===== */
+.app-layout { display: flex; width: 100%; min-height: 100vh; flex: 1; }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--card);
+  border-right: 1px solid var(--border2);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  top: 0; left: 0;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+.sidebar-brand {
+  padding: 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--border2);
+}
+.sidebar-brand .logo { font-family: var(--font-head); font-size: 1.3rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.sidebar-brand .sub { font-size: 0.7rem; color: var(--text3); margin-top: 0.1rem; }
+.sidebar-user {
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border2);
+}
+.user-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.user-info .name { font-size: 0.85rem; font-weight: 600; }
+.user-info .role { font-size: 0.7rem; color: var(--text2); }
+.sidebar-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+.nav-section-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); padding: 0.5rem 1.25rem; margin-top: 0.5rem; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  border-radius: 0;
+  color: var(--text2);
+  font-size: 0.875rem;
+  position: relative;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: rgba(108,99,255,0.1); color: var(--accent); }
+.nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); border-radius: 0 2px 2px 0; }
+.nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--accent3); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 10px; animation: badge 0.3s ease; }
+.sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border2);
+}
+.btn-logout {
+  width: 100%;
+  background: rgba(255,107,107,0.1);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 8px;
+  padding: 0.6rem;
+  color: var(--accent3);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(255,107,107,0.2); }
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ===== TOPBAR ===== */
+.topbar {
+  background: var(--card);
+  border-bottom: 1px solid var(--border2);
+  padding: 0.875rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; flex: 1; }
+.topbar-actions { display: flex; align-items: center; gap: 0.75rem; }
+.notif-btn {
+  position: relative;
+  width: 36px; height: 36px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 1rem;
+}
+.notif-btn:hover { border-color: var(--accent); }
+.notif-count {
+  position: absolute;
+  top: -5px; right: -5px;
+  background: var(--accent3);
+  color: white;
+  font-size: 0.6rem;
+  font-weight: 700;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  animation: badge 0.3s ease;
+}
+.search-bar {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  width: 200px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-bar:focus { border-color: var(--accent); }
+
+/* ===== PAGE CONTENT ===== */
+.page { display: none; padding: 2rem; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+
+/* ===== DASHBOARD GRID ===== */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--glow); }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-card.blue::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.stat-card.green::before { background: linear-gradient(90deg, var(--green), #00b894); }
+.stat-card.red::before { background: linear-gradient(90deg, var(--accent3), #ff8e53); }
+.stat-card.amber::before { background: linear-gradient(90deg, var(--amber), #ff9800); }
+.stat-card .icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.stat-card .val { font-family: var(--font-head); font-size: 2rem; font-weight: 800; }
+.stat-card .lbl { font-size: 0.78rem; color: var(--text2); margin-top: 0.25rem; }
+.stat-card .trend { font-size: 0.75rem; margin-top: 0.5rem; }
+.trend-up { color: var(--green); }
+.trend-down { color: var(--accent3); }
+
+.charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.chart-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+.chart-card h3 { font-family: var(--font-head); font-size: 0.95rem; font-weight: 600; margin-bottom: 1.25rem; color: var(--text2); }
+
+/* ===== WARNING ALERT ===== */
+.warning-alert {
+  background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,142,83,0.08));
+  border: 1px solid rgba(255,107,107,0.3);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: glow 3s ease-in-out infinite;
+}
+.warning-alert .warn-icon { font-size: 1.75rem; flex-shrink: 0; }
+.warning-alert .warn-text h4 { color: var(--accent3); font-weight: 600; margin-bottom: 0.25rem; }
+.warning-alert .warn-text p { font-size: 0.85rem; color: var(--text2); }
+.warning-alert .ai-badge { margin-left: auto; background: rgba(108,99,255,0.15); border: 1px solid var(--border); border-radius: 20px; padding: 0.3rem 0.75rem; font-size: 0.75rem; color: var(--accent); white-space: nowrap; flex-shrink: 0; }
+
+/* ===== SECTION TITLE ===== */
+.section-title { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; margin-bottom: 1.25rem; }
+.section-subtitle { font-size: 0.85rem; color: var(--text2); margin-top: 0.25rem; font-weight: 400; }
+
+/* ===== SUBJECT MARKS TABLE ===== */
+.marks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.subject-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: all 0.2s;
+}
+.subject-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.subject-card .subj-name { font-size: 0.8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; }
+.subject-card .subj-score { font-family: var(--font-head); font-size: 2rem; font-weight: 800; margin: 0.25rem 0; }
+.subj-score.excellent { color: var(--green); }
+.subj-score.good { color: var(--accent2); }
+.subj-score.average { color: var(--amber); }
+.subj-score.poor { color: var(--accent3); }
+.subj-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 0.75rem; overflow: hidden; }
+.subj-bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+/* ===== ASSIGNMENTS ===== */
+.assignment-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.assignment-item {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.2s;
+}
+.assignment-item:hover { border-color: var(--border); }
+.asgn-status { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.asgn-status.submitted { background: var(--green); }
+.asgn-status.pending { background: var(--amber); }
+.asgn-status.overdue { background: var(--accent3); }
+.asgn-info { flex: 1; }
+.asgn-info h4 { font-size: 0.9rem; font-weight: 500; }
+.asgn-info p { font-size: 0.78rem; color: var(--text2); margin-top: 0.15rem; }
+.asgn-due { font-size: 0.78rem; color: var(--text2); white-space: nowrap; }
+.status-pill { padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+.pill-submitted { background: rgba(0,230,118,0.1); color: var(--green); }
+.pill-pending { background: rgba(255,179,0,0.1); color: var(--amber); }
+.pill-overdue { background: rgba(255,107,107,0.1); color: var(--accent3); }
+
+/* ===== ATTENDANCE PAGE ===== */
+.attendance-table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.attendance-table { width: 100%; border-collapse: collapse; }
+.attendance-table th {
+  background: var(--bg2);
+  padding: 0.875rem 1.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  text-align: left;
+  font-weight: 500;
+}
+.attendance-table td {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--border2);
+}
+.attendance-table tr:hover td { background: var(--bg3); }
+.att-present { color: var(--green); font-weight: 600; }
+.att-absent { color: var(--accent3); font-weight: 600; }
+.att-late { color: var(--amber); font-weight: 600; }
+.att-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.att-pct.high { background: rgba(0,230,118,0.1); color: var(--green); }
+.att-pct.mid { background: rgba(255,179,0,0.1); color: var(--amber); }
+.att-pct.low { background: rgba(255,107,107,0.1); color: var(--accent3); }
+
+/* ===== NOTICE BOARD ===== */
+.notices-grid { display: flex; flex-direction: column; gap: 1rem; }
+.notice-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 1.5rem;
+  transition: all 0.2s;
+  animation: slideIn 0.4s ease;
+}
+.notice-card:hover { border-color: var(--border); }
+.notice-card.new { border-color: rgba(108,99,255,0.3); }
+.notice-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.notice-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+.notice-meta .author { font-weight: 600; font-size: 0.9rem; }
+.notice-meta .time { font-size: 0.75rem; color: var(--text2); }
+.notice-badge-new { margin-left: auto; background: rgba(108,99,255,0.15); color: var(--accent); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 10px; text-transform: uppercase; }
+.notice-content { font-size: 0.9rem; line-height: 1.7; color: var(--text2); }
+.notice-img { width: 100%; border-radius: 10px; margin-top: 1rem; max-height: 200px; object-fit: cover; background: var(--bg3); display: flex; align-items: center; justify-content: center; color: var(--text3); font-size: 0.85rem; height: 120px; }
+.notice-category { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; margin-bottom: 0.75rem; }
+.cat-exam { background: rgba(255,107,107,0.1); color: var(--accent3); }
+.cat-event { background: rgba(0,212,255,0.1); color: var(--accent2); }
+.cat-general { background: rgba(108,99,255,0.1); color: var(--accent); }
+.cat-holiday { background: rgba(0,230,118,0.1); color: var(--green); }
+
+/* ===== ADMIN ===== */
+.admin-table-wrap {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.admin-table { width: 100%; border-collapse: collapse; }
+.admin-table th {
+  background: var(--bg2);
+  padding: 0.875rem 1.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+  text-align: left;
+  font-weight: 500;
+}
+.admin-table td {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--border2);
+}
+.admin-table tr:hover td { background: var(--bg3); }
+.btn-sm {
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-edit { background: rgba(108,99,255,0.15); color: var(--accent); }
+.btn-edit:hover { background: rgba(108,99,255,0.3); }
+.btn-delete { background: rgba(255,107,107,0.15); color: var(--accent3); }
+.btn-delete:hover { background: rgba(255,107,107,0.3); }
+.btn-view { background: rgba(0,212,255,0.1); color: var(--accent2); }
+.btn-view:hover { background: rgba(0,212,255,0.2); }
+.table-toolbar {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border2);
+}
+.btn-add {
+  background: linear-gradient(135deg, var(--accent), #8b85ff);
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s;
+}
+.btn-add:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.3); }
+
+/* ===== AI ATTENDANCE ===== */
+.webcam-section {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.camera-frame {
+  width: 320px; height: 240px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  margin: 0 auto 1.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.camera-frame .cam-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(to bottom, transparent 60%, rgba(108,99,255,0.1));
+}
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+  animation: scanLine 2s linear infinite;
+}
+.corner {
+  position: absolute;
+  width: 20px; height: 20px;
+  border-color: var(--accent);
+  border-style: solid;
+}
+.corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+.corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-radius: 0 2px 0 0; }
+.corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-radius: 0 0 0 2px; }
+.corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
+.cam-icon { font-size: 3rem; color: var(--text3); }
+.cam-status { font-size: 0.85rem; color: var(--text2); margin-bottom: 1.5rem; }
+.btn-capture {
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 2rem;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  margin: 0 0.5rem;
+}
+.btn-capture:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,0.3); }
+.recognized-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.recognized-card {
+  background: var(--card);
+  border: 1px solid rgba(0,230,118,0.2);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  animation: fadeIn 0.4s ease;
+}
+.rec-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--green), #00b894); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; }
+.rec-info .rec-name { font-size: 0.875rem; font-weight: 600; }
+.rec-info .rec-time { font-size: 0.75rem; color: var(--green); }
+.rec-check { margin-left: auto; color: var(--green); font-size: 1.1rem; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+.modal {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  width: 480px;
+  max-width: 90vw;
+  animation: fadeIn 0.3s ease;
+}
+.modal h3 { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; margin-bottom: 1.5rem; }
+.modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; justify-content: flex-end; }
+.btn-cancel { background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 0.6rem 1.2rem; color: var(--text2); font-size: 0.875rem; }
+.btn-cancel:hover { border-color: var(--border); color: var(--text); }
+.btn-save { background: linear-gradient(135deg, var(--accent), #8b85ff); border: none; border-radius: 8px; padding: 0.6rem 1.2rem; color: white; font-size: 0.875rem; font-weight: 600; }
+.btn-save:hover { opacity: 0.9; }
+
+/* ===== TOAST ===== */
+.toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+.toast {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 280px;
+  animation: slideIn 0.3s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.toast.success { border-color: rgba(0,230,118,0.3); }
+.toast.error { border-color: rgba(255,107,107,0.3); }
+.toast.info { border-color: rgba(108,99,255,0.3); }
+.toast-icon { font-size: 1.2rem; }
+.toast-msg { font-size: 0.875rem; }
+
+/* ===== LOADING ===== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+}
+.loader { width: 48px; height: 48px; border: 3px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-text { font-family: var(--font-head); font-size: 1.1rem; color: var(--text2); }
+.loading-logo { font-family: var(--font-head); font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+/* ===== PROFILE CARD ===== */
+.profile-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.profile-card::after { content: ''; position: absolute; top: -50%; right: -50%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(108,99,255,0.06) 0%, transparent 70%); pointer-events: none; }
+.profile-avatar-lg { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 1.5rem; font-weight: 800; border: 3px solid var(--border); flex-shrink: 0; }
+.profile-info h2 { font-family: var(--font-head); font-size: 1.3rem; font-weight: 700; }
+.profile-info p { color: var(--text2); font-size: 0.85rem; margin-top: 0.25rem; }
+.profile-tags { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.profile-tag { background: rgba(108,99,255,0.1); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.72rem; color: var(--accent); }
+.profile-actions { margin-left: auto; display: flex; gap: 0.75rem; }
+.btn-download {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  color: var(--text2);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s;
+}
+.btn-download:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ===== AI SUGGESTION CARD ===== */
+.ai-suggestion {
+  background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(0,212,255,0.05));
+  border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.ai-tag { background: rgba(108,99,255,0.15); color: var(--accent); padding: 0.15rem 0.5rem; border-radius: 5px; font-size: 0.65rem; font-weight: 700; flex-shrink: 0; margin-top: 0.15rem; text-transform: uppercase; }
+.ai-msg { font-size: 0.875rem; color: var(--text); line-height: 1.6; }
+.ai-msg strong { color: var(--accent2); }
+
+/* ===== NOTICES FORM ===== */
+.notice-form {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.notice-form h3 { font-family: var(--font-head); font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; }
+.notice-form textarea {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 80px;
+  outline: none;
+  transition: border-color 0.2s;
+  margin-bottom: 0.75rem;
+}
+.notice-form textarea:focus { border-color: var(--accent); }
+.notice-form-row { display: flex; gap: 0.75rem; }
+.notice-form-row select {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  outline: none;
+}
+.btn-post { background: linear-gradient(135deg, var(--accent), #8b85ff); border: none; border-radius: 8px; padding: 0.6rem 1.5rem; color: white; font-size: 0.875rem; font-weight: 600; transition: all 0.2s; }
+.btn-post:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.3); }
+
+/* ===== NOTIFICATION PANEL ===== */
+.notif-panel {
+  position: fixed;
+  top: 60px; right: 1rem;
+  width: 320px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  z-index: 200;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: fadeIn 0.2s ease;
+}
+.notif-panel-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border2); display: flex; align-items: center; justify-content: space-between; }
+.notif-panel-header h4 { font-weight: 600; font-size: 0.9rem; }
+.notif-close { background: none; border: none; color: var(--text2); font-size: 1rem; cursor: pointer; }
+.notif-item { padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--border2); display: flex; gap: 0.75rem; align-items: flex-start; }
+.notif-item:last-child { border-bottom: none; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 4px; }
+.notif-item-text { font-size: 0.8rem; color: var(--text2); line-height: 1.5; }
+.notif-item-text strong { color: var(--text); }
+.notif-item-time { font-size: 0.7rem; color: var(--text3); margin-top: 0.2rem; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .marks-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar { transform: translateX(-240px); }
+  .sidebar.open { transform: translateX(0); width: 240px; }
+  .main-content { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .auth-right { width: 100%; }
+  .auth-left { display: none; }
+  .profile-card { flex-direction: column; align-items: flex-start; }
+  .profile-actions { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading-screen" class="loading-screen">
+  <div class="loading-logo">SmartCampus+</div>
+  <div class="loader"></div>
+  <div class="loading-text">Initializing AI systems...</div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<div id="app">
+  <!-- LOGIN -->
+  <div id="screen-login" class="screen auth-screen">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="logo">SmartCampus+</div>
+        <div class="tagline">AI-Powered Campus Management System</div>
+        <div class="auth-hero-grid">
+          <div class="auth-stat-card">
+            <div class="val">98.2%</div>
+            <div class="lbl">AI Accuracy</div>
+          </div>
+          <div class="auth-stat-card">
+            <div class="val">2,400+</div>
+            <div class="lbl">Students</div>
+          </div>
+          <div class="auth-stat-card">
+            <div class="val">Real‑time</div>
+            <div class="lbl">Attendance</div>
+          </div>
+          <div class="auth-stat-card">
+            <div class="val">24/7</div>
+            <div class="lbl">Monitoring</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form fade-in" style="width:100%">
+        <h2>Welcome back 👋</h2>
+        <p>Sign in to your SmartCampus+ account</p>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@college.edu" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-pass" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="login-role">
+            <option value="student">Student</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+        <div class="auth-switch">
+          Don't have an account? <a onclick="showScreen('signup')">Create one</a>
+        </div>
+        <div class="demo-hint">
+          <p>🚀 Quick Demo — Click to auto-fill:</p>
+          <code style="cursor:pointer;" onclick="fillDemo('student')">👨‍🎓 Student: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="3b484f4e5f5e554f7b585a564b4e48155e5f4e">[email&#160;protected]</a> / student123</code>
+          <code style="cursor:pointer;" onclick="fillDemo('admin')">🛡️ Admin: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="2746434a4e496744464a57525409424352">[email&#160;protected]</a> / admin123</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div id="screen-signup" class="screen auth-screen">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="logo">SmartCampus+</div>
+        <div class="tagline">Join thousands of students & educators</div>
+        <div class="auth-hero-grid">
+          <div class="auth-stat-card"><div class="val">🎓</div><div class="lbl">Smart Attendance</div></div>
+          <div class="auth-stat-card"><div class="val">📊</div><div class="lbl">Live Analytics</div></div>
+          <div class="auth-stat-card"><div class="val">🔔</div><div class="lbl">Instant Alerts</div></div>
+          <div class="auth-stat-card"><div class="val">🤖</div><div class="lbl">AI Powered</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-form fade-in" style="width:100%">
+        <h2>Create Account</h2>
+        <p>Start your SmartCampus+ journey today</p>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="john@college.edu" />
+        </div>
+        <div class="form-group">
+          <label>Student ID / Employee ID</label>
+          <input type="text" id="signup-id" placeholder="CS2024001" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-pass" placeholder="Min 8 characters" />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="signup-role">
+            <option value="student">Student</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="doSignup()">Create Account →</button>
+        <div class="auth-switch">
+          Already have an account? <a onclick="showScreen('login')">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT DASHBOARD -->
+  <div id="screen-student" class="screen">
+    <div class="app-layout">
+      <nav class="sidebar" id="student-sidebar">
+        <div class="sidebar-brand">
+          <div class="logo">SmartCampus+</div>
+          <div class="sub">Student Portal</div>
+        </div>
+        <div class="sidebar-user">
+          <div class="user-avatar" id="s-avatar">JS</div>
+          <div class="user-info">
+            <div class="name" id="s-name">John Smith</div>
+            <div class="role">CS2024001 · Student</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Main</div>
+          <div class="nav-item active" onclick="showPage('s-dashboard', this)">
+            <span class="nav-icon">📊</span> Dashboard
+          </div>
+          <div class="nav-item" onclick="showPage('s-attendance', this)">
+            <span class="nav-icon">📅</span> Attendance
+          </div>
+          <div class="nav-item" onclick="showPage('s-marks', this)">
+            <span class="nav-icon">📝</span> Marks & Grades
+          </div>
+          <div class="nav-item" onclick="showPage('s-assignments', this)">
+            <span class="nav-icon">📚</span> Assignments
+            <span class="nav-badge" id="asgn-badge">2</span>
+          </div>
+          <div class="nav-section-label">Communication</div>
+          <div class="nav-item" onclick="showPage('s-notices', this)">
+            <span class="nav-icon">📢</span> Notice Board
+            <span class="nav-badge" id="notice-badge-s">3</span>
+          </div>
+          <div class="nav-item" onclick="showPage('s-ai-attendance', this)">
+            <span class="nav-icon">🤖</span> AI Attendance
+          </div>
+          <div class="nav-section-label">Reports</div>
+          <div class="nav-item" onclick="showPage('s-reports', this)">
+            <span class="nav-icon">📄</span> Download Reports
+          </div>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="doLogout()">⬅ Logout</button>
+        </div>
+      </nav>
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-title" id="s-page-title">Dashboard</div>
+          <div class="topbar-actions">
+            <input class="search-bar" placeholder="🔍  Search..." />
+            <div class="notif-btn" onclick="toggleNotifPanel()">
+              🔔<span class="notif-count" id="notif-count">3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT: DASHBOARD -->
+        <div id="s-dashboard" class="page active">
+          <div id="s-warning-area"></div>
+          <div class="profile-card fade-in">
+            <div class="profile-avatar-lg" id="s-avatar-lg">JS</div>
+            <div class="profile-info">
+              <h2 id="s-fullname">John Smith</h2>
+              <p id="s-profile-sub">Computer Science · Semester 5 · Roll No: CS2024001</p>
+              <div class="profile-tags">
+                <span class="profile-tag">Active Student</span>
+                <span class="profile-tag">2024 Batch</span>
+                <span class="profile-tag" id="s-cgpa-tag">CGPA: 8.4</span>
+              </div>
+            </div>
+            <div class="profile-actions">
+              <button class="btn-download" onclick="downloadCSV()">⬇ CSV Report</button>
+              <button class="btn-download" onclick="downloadPDF()">⬇ PDF Report</button>
+            </div>
+          </div>
+
+          <div class="ai-suggestion fade-in">
+            <span class="ai-tag">AI</span>
+            <div class="ai-msg" id="ai-dashboard-msg">Loading AI insights...</div>
+          </div>
+
+          <div class="stats-grid fade-in">
+            <div class="stat-card blue">
+              <div class="icon">📅</div>
+              <div class="val" id="s-att-stat">—</div>
+              <div class="lbl">Attendance Rate</div>
+              <div class="trend trend-up" id="s-att-trend">—</div>
+            </div>
+            <div class="stat-card green">
+              <div class="icon">📊</div>
+              <div class="val" id="s-avg-stat">—</div>
+              <div class="lbl">Average Marks</div>
+              <div class="trend trend-up">↑ Ranked 12th in class</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="icon">📚</div>
+              <div class="val" id="s-asgn-stat">—</div>
+              <div class="lbl">Assignments Pending</div>
+              <div class="trend trend-down" id="s-asgn-trend">—</div>
+            </div>
+            <div class="stat-card red">
+              <div class="icon">📢</div>
+              <div class="val">3</div>
+              <div class="lbl">New Notices</div>
+              <div class="trend trend-up">↑ Check notice board</div>
+            </div>
+          </div>
+
+          <div class="charts-row">
+            <div class="chart-card fade-in">
+              <h3>📈 Attendance Trend (Last 6 Months)</h3>
+              <div style="position:relative;height:220px;">
+                <canvas id="att-trend-chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card fade-in">
+              <h3>🎯 Subject Performance</h3>
+              <div style="position:relative;height:220px;">
+                <canvas id="subject-radar-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top:1.5rem">Recent Notices</div>
+          <div id="s-dash-notices"></div>
+        </div>
+
+        <!-- STUDENT: ATTENDANCE -->
+        <div id="s-attendance" class="page">
+          <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+            <div class="stat-card blue">
+              <div class="icon">✅</div>
+              <div class="val" id="s-present-count">—</div>
+              <div class="lbl">Classes Attended</div>
+            </div>
+            <div class="stat-card red">
+              <div class="icon">❌</div>
+              <div class="val" id="s-absent-count">—</div>
+              <div class="lbl">Classes Missed</div>
+            </div>
+            <div class="stat-card green">
+              <div class="icon">📊</div>
+              <div class="val" id="s-att-pct-big">—</div>
+              <div class="lbl">Overall Attendance</div>
+            </div>
+          </div>
+          <div style="margin-bottom:1.5rem;" class="chart-card">
+            <h3>📊 Monthly Attendance Breakdown</h3>
+            <div style="position:relative;height:240px;">
+              <canvas id="att-bar-chart"></canvas>
+            </div>
+          </div>
+          <div class="section-title">Attendance Log</div>
+          <div class="attendance-table-wrap">
+            <table class="attendance-table" id="s-att-table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Subject</th><th>Status</th><th>Marked By</th><th>Attendance %</th>
+                </tr>
+              </thead>
+              <tbody id="s-att-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- STUDENT: MARKS -->
+        <div id="s-marks" class="page">
+          <div class="section-title">Academic Performance <span class="section-subtitle">Semester 5 · 2024-25</span></div>
+          <div class="marks-grid" id="s-marks-grid"></div>
+          <div class="chart-card" style="margin-bottom:1.5rem;">
+            <h3>📈 Marks Over Time (All Subjects)</h3>
+            <div style="position:relative;height:260px;">
+              <canvas id="marks-line-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT: ASSIGNMENTS -->
+        <div id="s-assignments" class="page">
+          <div class="section-title">Assignments <span class="section-subtitle">All Subjects</span></div>
+          <div class="assignment-list" id="s-asgn-list"></div>
+        </div>
+
+        <!-- STUDENT: NOTICES -->
+        <div id="s-notices" class="page">
+          <div class="section-title">Notice Board <span class="section-subtitle">All announcements from Admin</span></div>
+          <div class="notices-grid" id="s-notices-list"></div>
+        </div>
+
+        <!-- STUDENT: AI ATTENDANCE -->
+        <div id="s-ai-attendance" class="page">
+          <div class="section-title">AI Face Recognition Attendance 🤖</div>
+
+          <!-- Backend connection check -->
+          <div id="backend-status-bar" style="margin-bottom:1rem;padding:0.75rem 1.25rem;border-radius:10px;font-size:0.85rem;display:flex;align-items:center;gap:0.75rem;background:rgba(255,179,0,0.08);border:1px solid rgba(255,179,0,0.3);">
+            <span id="backend-dot" style="width:10px;height:10px;border-radius:50%;background:var(--amber);flex-shrink:0;"></span>
+            <span id="backend-msg">Checking Flask backend connection...</span>
+            <button onclick="checkBackend()" style="margin-left:auto;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:0.3rem 0.75rem;color:var(--text2);font-size:0.78rem;cursor:pointer;">Retry</button>
+          </div>
+
+          <div class="webcam-section">
+            <!-- Subject input -->
+            <div style="margin-bottom:1.25rem;display:flex;align-items:center;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+              <label style="font-size:0.85rem;color:var(--text2);">Subject:</label>
+              <input id="ai-subject" type="text" placeholder="e.g. Data Structures" value="Data Structures"
+                style="background:var(--bg2);border:1px solid var(--border2);border-radius:8px;padding:0.5rem 1rem;color:var(--text);font-size:0.9rem;outline:none;width:220px;" />
+            </div>
+
+            <!-- Real webcam video -->
+            <div class="camera-frame" id="camera-frame" style="width:480px;height:360px;">
+              <div class="cam-overlay"></div>
+              <div class="scan-line" id="scan-line" style="display:none;"></div>
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+              <!-- Placeholder shown before camera starts -->
+              <div id="cam-placeholder" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;z-index:2;position:relative;">
+                <div style="font-size:3rem;">📷</div>
+                <div style="font-size:0.8rem;color:var(--text3);">Camera not started</div>
+              </div>
+              <!-- Real video element -->
+              <video id="cam-video" autoplay playsinline muted
+                style="display:none;width:100%;height:100%;object-fit:cover;border-radius:10px;position:absolute;top:0;left:0;"></video>
+              <!-- Canvas for capturing frames (hidden) -->
+              <canvas id="cam-canvas" style="display:none;"></canvas>
+              <!-- Overlay canvas for drawing face boxes -->
+              <canvas id="cam-overlay-canvas"
+                style="display:none;position:absolute;top:0;left:0;width:100%;height:100%;border-radius:10px;z-index:3;"></canvas>
+            </div>
+
+            <div class="cam-status" id="cam-status" style="margin:1rem 0;">
+              Click <strong>Start Camera</strong> to open your webcam, then <strong>Recognize</strong> to mark attendance.
+            </div>
+
+            <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+              <button class="btn-capture" id="btn-start-cam" onclick="startCamera()">📷 Start Camera</button>
+              <button class="btn-capture" id="btn-recognize" onclick="captureAndRecognize()" disabled
+                style="opacity:0.4;">🤖 Recognize</button>
+              <button class="btn-capture" id="btn-auto" onclick="toggleAutoMode()"
+                style="background:var(--bg3);color:var(--text2);border:1px solid var(--border2);">⚡ Auto Mode</button>
+              <button class="btn-capture" onclick="stopCamera()"
+                style="background:var(--bg3);color:var(--accent3);border:1px solid rgba(255,107,107,0.3);">⏹ Stop</button>
+            </div>
+
+            <!-- Auto mode status -->
+            <div id="auto-status" style="display:none;margin-top:0.75rem;font-size:0.8rem;color:var(--accent2);">
+              ⚡ Auto Mode ON — Capturing every 3 seconds...
+            </div>
+          </div>
+
+          <!-- Session Stats -->
+          <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1.5rem;">
+            <div class="stat-card green">
+              <div class="icon">✅</div>
+              <div class="val" id="ai-marked-count">0</div>
+              <div class="lbl">Marked Present</div>
+            </div>
+            <div class="stat-card red">
+              <div class="icon">❓</div>
+              <div class="val" id="ai-unknown-count">0</div>
+              <div class="lbl">Unknown Faces</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="icon">📸</div>
+              <div class="val" id="ai-scan-count">0</div>
+              <div class="lbl">Total Scans</div>
+            </div>
+          </div>
+
+          <!-- Recognized students list -->
+          <div class="section-title">Recognized Students This Session</div>
+          <div class="recognized-list" id="recognized-list" style="margin-bottom:2rem;"></div>
+
+          <!-- AI Model Info -->
+          <div class="chart-card">
+            <h3>🤖 AI Model Info</h3>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem;">
+              <div style="background:var(--bg2);border-radius:10px;padding:1rem;text-align:center;">
+                <div style="font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:var(--green)">98.2%</div>
+                <div style="font-size:0.78rem;color:var(--text2);margin-top:0.25rem">Recognition Accuracy</div>
+              </div>
+              <div style="background:var(--bg2);border-radius:10px;padding:1rem;text-align:center;">
+                <div style="font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:var(--accent2)">240ms</div>
+                <div style="font-size:0.78rem;color:var(--text2);margin-top:0.25rem">Avg Detection Time</div>
+              </div>
+              <div style="background:var(--bg2);border-radius:10px;padding:1rem;text-align:center;">
+                <div style="font-family:var(--font-head);font-size:1.5rem;font-weight:800;color:var(--accent)">LBPH</div>
+                <div style="font-size:0.78rem;color:var(--text2);margin-top:0.25rem">Algorithm</div>
+              </div>
+            </div>
+            <div style="margin-top:1.25rem;background:var(--bg2);border-radius:10px;padding:1rem;font-size:0.82rem;color:var(--text2);line-height:1.7;">
+              <strong style="color:var(--text)">How it works:</strong><br>
+              1. Browser opens your <strong style="color:var(--accent2)">real webcam</strong> via getUserMedia API.<br>
+              2. A frame is captured and sent to the <strong style="color:var(--accent2)">Flask backend</strong> at <code style="color:var(--accent);background:var(--bg);padding:0.1rem 0.3rem;border-radius:4px">localhost:5000</code>.<br>
+              3. Python OpenCV detects faces using <strong style="color:var(--accent2)">Haar Cascade</strong>.<br>
+              4. The <strong style="color:var(--accent2)">LBPH model</strong> matches the face to enrolled students.<br>
+              5. If confidence &lt; 80, attendance is <strong style="color:var(--green)">automatically marked</strong> in the database.
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDENT: REPORTS -->
+        <div id="s-reports" class="page">
+          <div class="section-title">Download Reports</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="chart-card">
+              <h3>📅 Attendance Report</h3>
+              <p style="color:var(--text2);font-size:0.85rem;margin:0.75rem 0 1.25rem;">Full attendance log with dates, subjects, and status for the current semester.</p>
+              <button class="btn-add" onclick="downloadCSV('attendance')">⬇ Download CSV</button>
+            </div>
+            <div class="chart-card">
+              <h3>📊 Marks Report</h3>
+              <p style="color:var(--text2);font-size:0.85rem;margin:0.75rem 0 1.25rem;">Subject-wise marks, grade points, and CGPA for all assessments.</p>
+              <button class="btn-add" onclick="downloadCSV('marks')">⬇ Download CSV</button>
+            </div>
+            <div class="chart-card">
+              <h3>📚 Assignment Report</h3>
+              <p style="color:var(--text2);font-size:0.85rem;margin:0.75rem 0 1.25rem;">All assignments with submission status, due dates, and scores.</p>
+              <button class="btn-add" onclick="downloadCSV('assignments')">⬇ Download CSV</button>
+            </div>
+            <div class="chart-card">
+              <h3>📄 Full Academic Report</h3>
+              <p style="color:var(--text2);font-size:0.85rem;margin:0.75rem 0 1.25rem;">Complete academic record combining all data into one PDF report.</p>
+              <button class="btn-add" onclick="downloadPDF()">⬇ Download PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="screen-admin" class="screen">
+    <div class="app-layout">
+      <nav class="sidebar" id="admin-sidebar">
+        <div class="sidebar-brand">
+          <div class="logo">SmartCampus+</div>
+          <div class="sub">Admin Control Panel</div>
+        </div>
+        <div class="sidebar-user">
+          <div class="user-avatar" style="background:linear-gradient(135deg,#ff6b6b,#ff8e53)">AD</div>
+          <div class="user-info">
+            <div class="name">Admin User</div>
+            <div class="role">Administrator</div>
+          </div>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Management</div>
+          <div class="nav-item active" onclick="showAdminPage('a-dashboard', this)">
+            <span class="nav-icon">📊</span> Dashboard
+          </div>
+          <div class="nav-item" onclick="showAdminPage('a-students', this)">
+            <span class="nav-icon">👥</span> Student Database
+          </div>
+          <div class="nav-item" onclick="showAdminPage('a-attendance', this)">
+            <span class="nav-icon">📅</span> Attendance Logs
+          </div>
+          <div class="nav-item" onclick="showAdminPage('a-marks', this)">
+            <span class="nav-icon">📝</span> Manage Marks
+          </div>
+          <div class="nav-section-label">Communication</div>
+          <div class="nav-item" onclick="showAdminPage('a-notices', this)">
+            <span class="nav-icon">📢</span> Post Notices
+            <span class="nav-badge">New</span>
+          </div>
+          <div class="nav-item" onclick="showAdminPage('a-alerts', this)">
+            <span class="nav-icon">⚠️</span> Alert Center
+          </div>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout" onclick="doLogout()">⬅ Logout</button>
+        </div>
+      </nav>
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-title" id="a-page-title">Admin Dashboard</div>
+          <div class="topbar-actions">
+            <input class="search-bar" placeholder="🔍  Search students..." id="admin-search" oninput="filterStudents()" />
+            <div class="notif-btn" onclick="toggleNotifPanel()">🔔<span class="notif-count">5</span></div>
+          </div>
+        </div>
+
+        <!-- ADMIN: DASHBOARD -->
+        <div id="a-dashboard" class="page active">
+          <div class="stats-grid fade-in">
+            <div class="stat-card blue">
+              <div class="icon">👥</div>
+              <div class="val" id="a-total-students">—</div>
+              <div class="lbl">Total Students</div>
+              <div class="trend trend-up">↑ 12 new this month</div>
+            </div>
+            <div class="stat-card green">
+              <div class="icon">✅</div>
+              <div class="val" id="a-avg-att">—</div>
+              <div class="lbl">Avg Attendance</div>
+              <div class="trend trend-up" id="a-att-trend">—</div>
+            </div>
+            <div class="stat-card red">
+              <div class="icon">⚠️</div>
+              <div class="val" id="a-alert-count">—</div>
+              <div class="lbl">Low Attendance Alerts</div>
+              <div class="trend trend-down">↓ Needs attention</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="icon">📢</div>
+              <div class="val" id="a-notice-count">—</div>
+              <div class="lbl">Active Notices</div>
+              <div class="trend trend-up">↑ Last 7 days</div>
+            </div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-card fade-in">
+              <h3>📊 Campus Attendance Overview</h3>
+              <div style="position:relative;height:240px;">
+                <canvas id="admin-att-chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card fade-in">
+              <h3>📈 Department Performance</h3>
+              <div style="position:relative;height:240px;">
+                <canvas id="dept-chart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="section-title" style="margin-top:1.5rem">⚠️ Low Attendance Students</div>
+          <div class="attendance-table-wrap">
+            <table class="attendance-table" id="a-alerts-table">
+              <thead><tr><th>Student</th><th>ID</th><th>Department</th><th>Attendance</th><th>Action</th></tr></thead>
+              <tbody id="a-alerts-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN: STUDENTS -->
+        <div id="a-students" class="page">
+          <div class="admin-table-wrap">
+            <div class="table-toolbar">
+              <button class="btn-add" onclick="openAddStudentModal()">+ Add Student</button>
+              <button class="btn-add" style="background:var(--bg3);color:var(--text2);border:1px solid var(--border2);" onclick="downloadCSV('students')">⬇ Export CSV</button>
+              <span style="margin-left:auto;font-size:0.8rem;color:var(--text2);" id="student-count-label">Loading...</span>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>Student ID</th><th>Email</th><th>Department</th><th>Attendance</th><th>CGPA</th><th>Actions</th></tr></thead>
+              <tbody id="a-students-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN: ATTENDANCE LOGS -->
+        <div id="a-attendance" class="page">
+          <div class="section-title">Attendance Logs</div>
+          <div class="attendance-table-wrap">
+            <table class="attendance-table">
+              <thead><tr><th>Date</th><th>Student</th><th>Subject</th><th>Status</th><th>Marked By</th></tr></thead>
+              <tbody id="a-att-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN: MARKS -->
+        <div id="a-marks" class="page">
+          <div class="section-title">Manage Student Marks</div>
+          <div class="admin-table-wrap">
+            <div class="table-toolbar">
+              <button class="btn-add" onclick="openMarksModal()">+ Update Marks</button>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th>Student</th><th>Maths</th><th>Physics</th><th>CS</th><th>DSA</th><th>OOPs</th><th>DBMS</th><th>Avg</th><th>Grade</th></tr></thead>
+              <tbody id="a-marks-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ADMIN: NOTICES -->
+        <div id="a-notices" class="page">
+          <div class="notice-form">
+            <h3>📢 Post New Notice</h3>
+            <div class="form-group">
+              <label>Notice Title</label>
+              <input type="text" id="notice-title" placeholder="e.g. End Semester Exam Schedule" style="width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;padding:0.75rem 1rem;color:var(--text);font-size:0.9rem;outline:none;" />
+            </div>
+            <textarea id="notice-content" placeholder="Write your notice here..."></textarea>
+            <div class="notice-form-row">
+              <select id="notice-category">
+                <option value="general">General</option>
+                <option value="exam">Exam</option>
+                <option value="event">Event</option>
+                <option value="holiday">Holiday</option>
+              </select>
+              <button class="btn-post" onclick="postNotice()">📢 Post Notice</button>
+            </div>
+          </div>
+          <div class="section-title">Posted Notices</div>
+          <div class="notices-grid" id="a-notices-list"></div>
+        </div>
+
+        <!-- ADMIN: ALERTS -->
+        <div id="a-alerts" class="page">
+          <div class="section-title">⚠️ Alert Center — Low Attendance</div>
+          <div id="a-alerts-full"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="add-student-modal" class="modal-overlay" style="display:none;" onclick="closeModal(event, 'add-student-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>👤 Add New Student</h3>
+    <div class="form-group"><label>Full Name</label><input type="text" id="m-name" placeholder="John Smith" /></div>
+    <div class="form-group"><label>Student ID</label><input type="text" id="m-id" placeholder="CS2024010" /></div>
+    <div class="form-group"><label>Email</label><input type="email" id="m-email" placeholder="john@college.edu" /></div>
+    <div class="form-group"><label>Department</label>
+      <select id="m-dept">
+        <option>Computer Science</option><option>Electronics</option><option>Mechanical</option><option>Civil</option><option>Mathematics</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Semester</label>
+      <select id="m-sem"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="document.getElementById('add-student-modal').style.display='none'">Cancel</button>
+      <button class="btn-save" onclick="addStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<div id="notif-panel" class="notif-panel" style="display:none;">
+  <div class="notif-panel-header">
+    <h4>🔔 Notifications</h4>
+    <button class="notif-close" onclick="toggleNotifPanel()">✕</button>
+  </div>
+  <div id="notif-items"></div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ===================================================
+// DATA STORE
+// ===================================================
+const DB = {
+  currentUser: null,
+  students: [
+    { id:'CS2024001', name:'John Smith', email:'student@campus.edu', pass:'student123', dept:'Computer Science', sem:5, att:72, cgpa:8.4 },
+    { id:'CS2024002', name:'Priya Patel', email:'priya@campus.edu', pass:'priya123', dept:'Computer Science', sem:5, att:88, cgpa:9.1 },
+    { id:'CS2024003', name:'Alex Johnson', email:'alex@campus.edu', pass:'alex123', dept:'Electronics', sem:3, att:65, cgpa:7.8 },
+    { id:'CS2024004', name:'Sarah Khan', email:'sarah@campus.edu', pass:'sarah123', dept:'Mechanical', sem:6, att:91, cgpa:8.9 },
+    { id:'CS2024005', name:'Rahul Sharma', email:'rahul@campus.edu', pass:'rahul123', dept:'Civil', sem:4, att:78, cgpa:7.5 },
+    { id:'CS2024006', name:'Emily Chen', email:'emily@campus.edu', pass:'emily123', dept:'Mathematics', sem:2, att:58, cgpa:6.9 },
+    { id:'CS2024007', name:'Dev Patel', email:'dev@campus.edu', pass:'dev123', dept:'Computer Science', sem:5, att:82, cgpa:8.6 },
+    { id:'CS2024008', name:'Ananya Singh', email:'ananya@campus.edu', pass:'ananya123', dept:'Electronics', sem:7, att:70, cgpa:7.2 },
+  ],
+  marks: {
+    'CS2024001': { maths:78, physics:82, cs:91, dsa:85, oops:88, dbms:76 },
+    'CS2024002': { maths:92, physics:88, cs:95, dsa:91, oops:93, dbms:89 },
+    'CS2024003': { maths:65, physics:72, cs:68, dsa:61, oops:70, dbms:64 },
+    'CS2024004': { maths:88, physics:90, cs:86, dsa:89, oops:91, dbms:87 },
+    'CS2024005': { maths:72, physics:68, cs:74, dsa:70, oops:75, dbms:71 },
+    'CS2024006': { maths:55, physics:60, cs:58, dsa:52, oops:61, dbms:57 },
+    'CS2024007': { maths:84, physics:80, cs:89, dsa:86, oops:83, dbms:81 },
+    'CS2024008': { maths:68, physics:74, cs:71, dsa:65, oops:72, dbms:69 },
+  },
+  attendance_log: [
+    { date:'2025-03-20', student:'CS2024001', subject:'Data Structures', status:'Present', by:'AI System' },
+    { date:'2025-03-19', student:'CS2024001', subject:'Mathematics', status:'Present', by:'Dr. Kumar' },
+    { date:'2025-03-18', student:'CS2024001', subject:'OOPs Concepts', status:'Absent', by:'AI System' },
+    { date:'2025-03-17', student:'CS2024001', subject:'DBMS', status:'Present', by:'AI System' },
+    { date:'2025-03-16', student:'CS2024001', subject:'Physics', status:'Late', by:'Prof. Singh' },
+    { date:'2025-03-15', student:'CS2024001', subject:'CS Fundamentals', status:'Present', by:'AI System' },
+    { date:'2025-03-20', student:'CS2024002', subject:'Data Structures', status:'Present', by:'AI System' },
+    { date:'2025-03-19', student:'CS2024003', subject:'Electronics', status:'Absent', by:'AI System' },
+    { date:'2025-03-20', student:'CS2024006', subject:'Calculus', status:'Absent', by:'AI System' },
+  ],
+  assignments: [
+    { id:1, subject:'Data Structures & Algorithms', title:'Binary Tree Implementation', due:'2025-03-25', status:'pending', score: null },
+    { id:2, subject:'Database Management', title:'ER Diagram for Hospital System', due:'2025-03-22', status:'submitted', score:88 },
+    { id:3, subject:'OOPs Concepts', title:'Design Patterns Report', due:'2025-03-28', status:'pending', score: null },
+    { id:4, subject:'Mathematics', title:'Differential Equations Set 4', due:'2025-03-15', status:'overdue', score: null },
+    { id:5, subject:'Physics', title:'Lab Report: Optics Experiment', due:'2025-03-20', status:'submitted', score:92 },
+    { id:6, subject:'CS Fundamentals', title:'Boolean Algebra Problems', due:'2025-03-30', status:'pending', score: null },
+  ],
+  notices: [
+    { id:1, title:'End Semester Examination Schedule', content:'The end semester examinations for the 5th semester will commence from April 15th, 2025. Students are advised to collect their hall tickets from the examination section. Practical exams will be held from April 10th onwards.', category:'exam', author:'Dean Academics', time:'2 hours ago', isNew:true },
+    { id:2, title:'Annual Tech Fest — TechFusion 2025', content:'SmartCampus College is proud to announce our Annual Technical Festival "TechFusion 2025" happening on March 28-29, 2025. Register your teams for hackathon, coding competitions, robotics challenge, and more!', category:'event', author:'Student Council', time:'5 hours ago', isNew:true },
+    { id:3, title:'Holi Holiday Announcement', content:'College will remain closed on March 25th, 2025 on account of the Holi festival. Classes will resume normally on March 26th. Wishing all students and staff a very Happy Holi! 🎨', category:'holiday', author:'Principal Office', time:'1 day ago', isNew:true },
+    { id:4, title:'Library Timing Update', content:'The central library timing has been extended to 10 PM on all weekdays during the exam preparation period (April 1-14). Sunday hours remain 9 AM to 5 PM.', category:'general', author:'Library Committee', time:'2 days ago', isNew:false },
+    { id:5, title:'Placement Drive — TCS & Infosys', content:'Campus recruitment drive for TCS and Infosys will be held on April 5th, 2025. All 7th and 8th semester students with CGPA above 6.5 are eligible. Register on the placement portal before March 30th.', category:'event', author:'Placement Cell', time:'3 days ago', isNew:false },
+  ],
+  ai_recognized: [],
+};
+
+// ===================================================
+// UTILITY
+// ===================================================
+function avg(marks) {
+  const vals = Object.values(marks);
+  return (vals.reduce((a,b) => a+b, 0) / vals.length).toFixed(1);
+}
+function getInitials(name) {
+  return name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+}
+function getGrade(score) {
+  if (score >= 90) return 'O';
+  if (score >= 80) return 'A+';
+  if (score >= 70) return 'A';
+  if (score >= 60) return 'B+';
+  if (score >= 50) return 'B';
+  return 'C';
+}
+function getScoreClass(score) {
+  if (score >= 80) return 'excellent';
+  if (score >= 70) return 'good';
+  if (score >= 55) return 'average';
+  return 'poor';
+}
+function getAttClass(pct) {
+  if (pct >= 80) return 'high';
+  if (pct >= 75) return 'mid';
+  return 'low';
+}
+function formatDate(d) {
+  return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function showToast(msg, type='info', icon='ℹ️') {
+  const tc = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-msg">${msg}</span>`;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ===================================================
+// AUTH
+// ===================================================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const target = document.getElementById(`screen-${name}`);
+  if (target) {
+    target.classList.add('active');
+    target.style.display = 'flex';
+  }
+}
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  const role = document.getElementById('login-role').value;
+  if (!email || !pass) { showToast('Please fill all fields', 'error', '❌'); return; }
+  if (role === 'admin') {
+    if (email === 'admin@campus.edu' && pass === 'admin123') {
+      DB.currentUser = { role: 'admin', name: 'Admin User' };
+      showLoadingThen(() => { showScreen('admin'); initAdminDashboard(); });
+    } else { showToast('Invalid admin credentials', 'error', '❌'); }
+    return;
+  }
+  const student = DB.students.find(s => s.email === email && s.pass === pass);
+  if (student) {
+    DB.currentUser = { role: 'student', ...student };
+    showLoadingThen(() => { showScreen('student'); initStudentDashboard(student); });
+  } else { showToast('Invalid credentials. Try: student@campus.edu / student123', 'error', '❌'); }
+}
+function doSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const id = document.getElementById('signup-id').value.trim();
+  const pass = document.getElementById('signup-pass').value.trim();
+  const role = document.getElementById('signup-role').value;
+  if (!name || !email || !id || !pass) { showToast('Please fill all fields', 'error', '❌'); return; }
+  if (DB.students.find(s => s.email === email)) { showToast('Email already registered', 'error', '❌'); return; }
+  const newStudent = { id, name, email, pass, dept:'Computer Science', sem:1, att:0, cgpa:0.0 };
+  DB.students.push(newStudent);
+  DB.marks[id] = { maths:0, physics:0, cs:0, dsa:0, oops:0, dbms:0 };
+  showToast(`Account created! Welcome, ${name}!`, 'success', '✅');
+  setTimeout(() => showScreen('login'), 1000);
+}
+function doLogout() {
+  DB.currentUser = null;
+  destroyCharts();
+  showScreen('login');
+  showToast('Logged out successfully', 'info', '👋');
+}
+function showLoadingThen(fn) {
+  const ls = document.getElementById('loading-screen');
+  ls.style.display = 'flex';
+  ls.style.zIndex = '99999';
+  setTimeout(() => {
+    fn();
+    ls.style.display = 'none';
+  }, 1000);
+}
+
+// ===================================================
+// NAVIGATION
+// ===================================================
+function showPage(pageId, navEl) {
+  document.querySelectorAll('#screen-student .page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('#student-sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  const titles = { 's-dashboard':'Dashboard', 's-attendance':'Attendance', 's-marks':'Marks & Grades', 's-assignments':'Assignments', 's-notices':'Notice Board', 's-ai-attendance':'AI Attendance', 's-reports':'Download Reports' };
+  document.getElementById('s-page-title').textContent = titles[pageId] || 'Dashboard';
+  if (pageId === 's-attendance') initAttendancePage();
+  if (pageId === 's-marks') initMarksPage();
+  if (pageId === 's-assignments') initAssignmentsPage();
+  if (pageId === 's-notices') renderNotices('s-notices-list');
+}
+function showAdminPage(pageId, navEl) {
+  document.querySelectorAll('#screen-admin .page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  document.querySelectorAll('#admin-sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  if (navEl) navEl.classList.add('active');
+  const titles = { 'a-dashboard':'Admin Dashboard', 'a-students':'Student Database', 'a-attendance':'Attendance Logs', 'a-marks':'Manage Marks', 'a-notices':'Notice Board', 'a-alerts':'Alert Center' };
+  document.getElementById('a-page-title').textContent = titles[pageId] || 'Dashboard';
+  if (pageId === 'a-students') renderAdminStudents();
+  if (pageId === 'a-attendance') renderAdminAttendance();
+  if (pageId === 'a-marks') renderAdminMarks();
+  if (pageId === 'a-notices') { renderNotices('a-notices-list'); }
+  if (pageId === 'a-alerts') renderAlerts();
+}
+
+// ===================================================
+// CHARTS REGISTRY
+// ===================================================
+const chartReg = {};
+function destroyChart(id) { if (chartReg[id]) { chartReg[id].destroy(); delete chartReg[id]; } }
+function destroyCharts() { Object.keys(chartReg).forEach(destroyChart); }
+function makeChart(id, cfg) { destroyChart(id); chartReg[id] = new Chart(document.getElementById(id), cfg); }
+
+// ===================================================
+// STUDENT DASHBOARD INIT
+// ===================================================
+function initStudentDashboard(student) {
+  const initials = getInitials(student.name);
+  document.getElementById('s-avatar').textContent = initials;
+  document.getElementById('s-avatar-lg').textContent = initials;
+  document.getElementById('s-name').textContent = student.name;
+  document.getElementById('s-fullname').textContent = student.name;
+  document.getElementById('s-profile-sub').textContent = `${student.dept} · Semester ${student.sem} · Roll No: ${student.id}`;
+  document.getElementById('s-cgpa-tag').textContent = `CGPA: ${student.cgpa}`;
+
+  const marks = DB.marks[student.id] || {};
+  const avgMark = avg(marks);
+  const pending = DB.assignments.filter(a => a.status === 'pending' || a.status === 'overdue').length;
+
+  document.getElementById('s-att-stat').textContent = `${student.att}%`;
+  document.getElementById('s-avg-stat').textContent = `${avgMark}%`;
+  document.getElementById('s-asgn-stat').textContent = pending;
+  document.getElementById('asgn-badge').textContent = pending;
+
+  const attTrend = student.att >= 75
+    ? `<span class="trend-up">↑ Good standing</span>`
+    : `<span class="trend-down">↓ Below 75% threshold!</span>`;
+  document.getElementById('s-att-trend').innerHTML = attTrend;
+  document.getElementById('s-asgn-trend').innerHTML = `<span class="trend-down">↓ Due soon</span>`;
+
+  // Warning
+  const warnArea = document.getElementById('s-warning-area');
+  if (student.att < 75) {
+    warnArea.innerHTML = `
+      <div class="warning-alert">
+        <div class="warn-icon">⚠️</div>
+        <div class="warn-text">
+          <h4>Attendance Warning — Action Required</h4>
+          <p>Your attendance is <strong style="color:var(--accent3)">${student.att}%</strong>, which is below the required 75%. You may be detained from exams. Please attend all remaining classes.</p>
+        </div>
+        <div class="ai-badge">🤖 AI Alert</div>
+      </div>`;
+  } else { warnArea.innerHTML = ''; }
+
+  // AI Suggestion
+  const suggestions = student.att < 75
+    ? `Your attendance is critically low at <strong>${student.att}%</strong>. You need to attend <strong>all remaining classes</strong> to meet the 75% threshold. Based on your marks of <strong>${avgMark}%</strong>, your academic performance is good — don't let attendance affect your final grade.`
+    : `Great work! Your attendance is <strong>${student.att}%</strong> and average marks are <strong>${avgMark}%</strong>. Keep this momentum! Focus on your pending DSA assignment — your <strong>DBMS score (${marks.dbms})</strong> has room for improvement before finals.`;
+  document.getElementById('ai-dashboard-msg').innerHTML = suggestions;
+
+  // Trend Chart
+  makeChart('att-trend-chart', {
+    type: 'line',
+    data: {
+      labels: ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'],
+      datasets: [{
+        label: 'Attendance %',
+        data: [85, 80, 76, 72, student.att - 2, student.att],
+        borderColor: student.att < 75 ? '#ff6b6b' : '#6c63ff',
+        backgroundColor: student.att < 75 ? 'rgba(255,107,107,0.08)' : 'rgba(108,99,255,0.08)',
+        fill: true, tension: 0.4, pointRadius: 4, pointBackgroundColor: student.att < 75 ? '#ff6b6b' : '#6c63ff'
+      }, {
+        label: '75% Threshold',
+        data: [75,75,75,75,75,75],
+        borderColor: 'rgba(255,179,0,0.6)', borderDash: [5,5], pointRadius: 0, fill: false
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:true, labels:{ color:'#8892a4', font:{ size:11 } } } }, scales:{ x:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' } }, y:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' }, min:50, max:100 } } }
+  });
+
+  // Radar Chart
+  makeChart('subject-radar-chart', {
+    type: 'radar',
+    data: {
+      labels: ['Maths','Physics','CS','DSA','OOPs','DBMS'],
+      datasets: [{
+        label: 'Your Score',
+        data: Object.values(marks),
+        borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.1)',
+        pointBackgroundColor: '#00d4ff', pointRadius: 4
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ r:{ ticks:{ color:'#8892a4', backdropColor:'transparent', stepSize:20 }, grid:{ color:'rgba(255,255,255,0.08)' }, pointLabels:{ color:'#8892a4', font:{ size:11 } }, min:0, max:100 } } }
+  });
+
+  // Recent notices
+  renderNotices('s-dash-notices', 2);
+  initNotifPanel(student);
+}
+
+// ===================================================
+// ATTENDANCE PAGE
+// ===================================================
+function initAttendancePage() {
+  const student = DB.students.find(s => s.id === DB.currentUser.id);
+  if (!student) return;
+  const logs = DB.attendance_log.filter(l => l.student === student.id);
+  const present = logs.filter(l => l.status === 'Present').length;
+  const absent = logs.filter(l => l.status === 'Absent').length;
+  document.getElementById('s-present-count').textContent = present;
+  document.getElementById('s-absent-count').textContent = absent;
+  document.getElementById('s-att-pct-big').textContent = `${student.att}%`;
+
+  makeChart('att-bar-chart', {
+    type: 'bar',
+    data: {
+      labels: ['Oct','Nov','Dec','Jan','Feb','Mar'],
+      datasets: [
+        { label:'Present', data:[22,19,20,18,20,present], backgroundColor:'rgba(0,230,118,0.7)', borderRadius:5 },
+        { label:'Absent', data:[3,5,4,6,4,absent], backgroundColor:'rgba(255,107,107,0.7)', borderRadius:5 },
+      ]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ labels:{ color:'#8892a4' } } }, scales:{ x:{ stacked:false, ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' } }, y:{ stacked:false, ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' } } } }
+  });
+
+  const tbody = document.getElementById('s-att-body');
+  tbody.innerHTML = '';
+  DB.attendance_log.filter(l => l.student === student.id).forEach(log => {
+    const cls = { Present:'att-present', Absent:'att-absent', Late:'att-late' }[log.status];
+    const pct = student.att;
+    const row = `<tr>
+      <td>${formatDate(log.date)}</td>
+      <td>${log.subject}</td>
+      <td class="${cls}">${log.status === 'Present' ? '✅' : log.status === 'Absent' ? '❌' : '⏱'} ${log.status}</td>
+      <td>${log.by}</td>
+      <td><span class="att-pct ${getAttClass(pct)}">${pct}%</span></td>
+    </tr>`;
+    tbody.innerHTML += row;
+  });
+}
+
+// ===================================================
+// MARKS PAGE
+// ===================================================
+function initMarksPage() {
+  const student = DB.students.find(s => s.id === DB.currentUser.id);
+  if (!student) return;
+  const marks = DB.marks[student.id] || {};
+  const subjectNames = { maths:'Mathematics', physics:'Physics', cs:'CS Fundamentals', dsa:'Data Structures', oops:'OOPs Concepts', dbms:'DBMS' };
+  const colors = { maths:'#6c63ff', physics:'#00d4ff', cs:'#00e676', dsa:'#ffb300', oops:'#f472b6', dbms:'#ff6b6b' };
+
+  const grid = document.getElementById('s-marks-grid');
+  grid.innerHTML = '';
+  Object.entries(marks).forEach(([key, score]) => {
+    const cls = getScoreClass(score);
+    const color = colors[key];
+    grid.innerHTML += `
+      <div class="subject-card">
+        <div class="subj-name">${subjectNames[key]}</div>
+        <div class="subj-score ${cls}">${score}/100</div>
+        <div style="font-size:0.8rem;color:var(--text2)">Grade: ${getGrade(score)}</div>
+        <div class="subj-bar"><div class="subj-bar-fill" style="width:${score}%;background:${color}"></div></div>
+      </div>`;
+  });
+
+  makeChart('marks-line-chart', {
+    type: 'bar',
+    data: {
+      labels: Object.values(subjectNames),
+      datasets: [{
+        label: 'Marks',
+        data: Object.values(marks),
+        backgroundColor: Object.keys(marks).map(k => colors[k] + 'cc'),
+        borderColor: Object.keys(marks).map(k => colors[k]),
+        borderWidth: 2, borderRadius: 8
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' } }, y:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' }, min:0, max:100 } } }
+  });
+}
+
+// ===================================================
+// ASSIGNMENTS PAGE
+// ===================================================
+function initAssignmentsPage() {
+  const list = document.getElementById('s-asgn-list');
+  list.innerHTML = '';
+  DB.assignments.forEach(a => {
+    const sc = a.status === 'submitted' ? 'submitted' : a.status === 'pending' ? 'pending' : 'overdue';
+    const pillCls = `pill-${sc}`;
+    const statusTxt = { submitted:'✅ Submitted', pending:'⏳ Pending', overdue:'❌ Overdue' }[a.status];
+    list.innerHTML += `
+      <div class="assignment-item">
+        <div class="asgn-status ${sc}"></div>
+        <div class="asgn-info">
+          <h4>${a.title}</h4>
+          <p>${a.subject} ${a.score ? `· Score: <strong style="color:var(--green)">${a.score}/100</strong>` : ''}</p>
+        </div>
+        <div class="asgn-due">Due: ${formatDate(a.due)}</div>
+        <span class="status-pill ${pillCls}">${statusTxt}</span>
+      </div>`;
+  });
+}
+
+// ===================================================
+// NOTICES
+// ===================================================
+function renderNotices(containerId, limit) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  const notices = limit ? DB.notices.slice(0, limit) : DB.notices;
+  const catCls = { exam:'cat-exam', event:'cat-event', general:'cat-general', holiday:'cat-holiday' };
+  notices.forEach(n => {
+    container.innerHTML += `
+      <div class="notice-card ${n.isNew ? 'new' : ''}">
+        <span class="notice-category ${catCls[n.category]}">${n.category.toUpperCase()}</span>
+        <div class="notice-header">
+          <div class="notice-avatar">${getInitials(n.author)}</div>
+          <div class="notice-meta">
+            <div class="author">${n.title}</div>
+            <div class="time">${n.author} · ${n.time}</div>
+          </div>
+          ${n.isNew ? '<span class="notice-badge-new">NEW</span>' : ''}
+        </div>
+        <div class="notice-content">${n.content}</div>
+      </div>`;
+  });
+}
+
+function postNotice() {
+  const title = document.getElementById('notice-title').value.trim();
+  const content = document.getElementById('notice-content').value.trim();
+  const category = document.getElementById('notice-category').value;
+  if (!title || !content) { showToast('Please fill title and content', 'error', '❌'); return; }
+  DB.notices.unshift({ id: Date.now(), title, content, category, author:'Admin', time:'Just now', isNew:true });
+  document.getElementById('notice-title').value = '';
+  document.getElementById('notice-content').value = '';
+  renderNotices('a-notices-list');
+  const nb = document.getElementById('notice-badge-s');
+  if (nb) nb.textContent = parseInt(nb.textContent||0) + 1;
+  showToast('Notice posted successfully! 🎉', 'success', '📢');
+}
+
+// ===================================================
+// REAL WEBCAM + AI ATTENDANCE
+// ===================================================
+const BACKEND = 'http://127.0.0.1:5000';
+let camStream = null;
+let autoInterval = null;
+let autoModeOn = false;
+let sessionMarked = new Set();
+let scanCount = 0;
+let unknownCount = 0;
+
+// Check if Flask backend is running
+async function checkBackend() {
+  const dot = document.getElementById('backend-dot');
+  const msg = document.getElementById('backend-msg');
+  const bar = document.getElementById('backend-status-bar');
+  msg.textContent = 'Connecting to Flask backend...';
+  try {
+    const res = await fetch(BACKEND + '/api/analytics/overview', { signal: AbortSignal.timeout(3000) });
+    if (res.ok) {
+      dot.style.background = 'var(--green)';
+      bar.style.background = 'rgba(0,230,118,0.08)';
+      bar.style.borderColor = 'rgba(0,230,118,0.3)';
+      msg.textContent = 'Flask backend connected at localhost:5000 — AI recognition ready!';
+      msg.style.color = 'var(--green)';
+      document.getElementById('btn-recognize').disabled = false;
+      document.getElementById('btn-recognize').style.opacity = '1';
+    }
+  } catch(e) {
+    dot.style.background = 'var(--accent3)';
+    bar.style.background = 'rgba(255,107,107,0.08)';
+    bar.style.borderColor = 'rgba(255,107,107,0.3)';
+    msg.textContent = 'Backend offline. Start Flask: cd backend && python app.py — Using simulation mode.';
+    msg.style.color = 'var(--accent3)';
+    // Still allow button — will use simulation fallback
+    document.getElementById('btn-recognize').disabled = false;
+    document.getElementById('btn-recognize').style.opacity = '1';
+  }
+}
+
+// Start real webcam
+async function startCamera() {
+  const video = document.getElementById('cam-video');
+  const placeholder = document.getElementById('cam-placeholder');
+  const scanLine = document.getElementById('scan-line');
+  const status = document.getElementById('cam-status');
+  const overlayCanvas = document.getElementById('cam-overlay-canvas');
+
+  try {
+    status.textContent = 'Requesting camera access...';
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      audio: false
+    });
+
+    video.srcObject = camStream;
+    video.style.display = 'block';
+    overlayCanvas.style.display = 'block';
+    placeholder.style.display = 'none';
+    scanLine.style.display = 'block';
+
+    video.onloadedmetadata = () => {
+      overlayCanvas.width = video.videoWidth || 640;
+      overlayCanvas.height = video.videoHeight || 480;
+    };
+
+    document.getElementById('btn-start-cam').textContent = '📷 Camera ON';
+    document.getElementById('btn-start-cam').style.opacity = '0.6';
+    document.getElementById('btn-recognize').disabled = false;
+    document.getElementById('btn-recognize').style.opacity = '1';
+    status.textContent = 'Camera started! Click "Recognize" to detect and mark attendance.';
+    showToast('Camera opened successfully!', 'success', '📷');
+    checkBackend();
+
+  } catch(err) {
+    if (err.name === 'NotAllowedError') {
+      status.textContent = 'Camera permission denied. Please allow camera access in your browser.';
+      showToast('Camera permission denied!', 'error', '❌');
+    } else if (err.name === 'NotFoundError') {
+      status.textContent = 'No camera found on this device.';
+      showToast('No camera found!', 'error', '❌');
+    } else {
+      status.textContent = 'Camera error: ' + err.message;
+      showToast('Camera error: ' + err.message, 'error', '❌');
+    }
+  }
+}
+
+// Capture frame and send to Flask for recognition
+async function captureAndRecognize() {
+  const video = document.getElementById('cam-video');
+  const canvas = document.getElementById('cam-canvas');
+  const overlayCanvas = document.getElementById('cam-overlay-canvas');
+  const status = document.getElementById('cam-status');
+
+  if (!camStream) {
+    showToast('Start camera first!', 'error', '❌');
+    return;
+  }
+
+  // Draw video frame to hidden canvas
+  canvas.width = video.videoWidth || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  // Get base64 image
+  const frameB64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+  const subject = document.getElementById('ai-subject').value.trim() || 'General';
+
+  scanCount++;
+  document.getElementById('ai-scan-count').textContent = scanCount;
+  status.textContent = 'Sending frame to AI backend... Detecting faces...';
+
+  try {
+    const response = await fetch(BACKEND + '/api/attendance/ai-recognize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ frame: frameB64, subject: subject }),
+      signal: AbortSignal.timeout(8000)
+    });
+
+    const data = await response.json();
+    handleRecognitionResult(data, overlayCanvas, video, subject);
+
+  } catch(err) {
+    // Fallback: simulate recognition if backend is offline
+    console.warn('Backend offline, using simulation:', err.message);
+    simulateRecognition(subject, overlayCanvas, video);
+  }
+}
+
+// Handle real recognition result from Flask
+function handleRecognitionResult(data, overlayCanvas, video, subject) {
+  const status = document.getElementById('cam-status');
+  const ctx = overlayCanvas.getContext('2d');
+  ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+  if (data.recognized && data.recognized.length > 0) {
+    data.recognized.forEach(rec => {
+      if (!sessionMarked.has(rec.student_id)) {
+        sessionMarked.add(rec.student_id);
+        // Find student name from DB
+        const student = DB.students.find(s => s.id === rec.student_id);
+        const name = student ? student.name : rec.student_id;
+
+        // Add to DB locally
+        DB.attendance_log.unshift({
+          date: new Date().toISOString().split('T')[0],
+          student: rec.student_id,
+          subject: subject,
+          status: 'Present',
+          by: 'AI Face Recognition'
+        });
+
+        addRecognizedCard({ name, time: rec.time, conf: rec.confidence });
+        showToast('Marked: ' + name + ' (' + Math.round(rec.confidence) + '% confidence)', 'success', '🤖');
+
+        document.getElementById('ai-marked-count').textContent = sessionMarked.size;
+
+        // Draw green box on overlay
+        drawFaceBox(ctx, overlayCanvas, name, rec.confidence, 'green');
+      }
+    });
+
+    status.textContent = 'Recognized ' + data.recognized.length + ' student(s). Attendance marked!';
+
+  } else if (data.faces_detected > 0) {
+    unknownCount++;
+    document.getElementById('ai-unknown-count').textContent = unknownCount;
+    drawFaceBox(ctx, overlayCanvas, 'Unknown', 0, 'red');
+    status.textContent = 'Face detected but not recognized. Please enroll this student first.';
+    showToast('Unknown face detected', 'error', '❓');
+
+  } else {
+    status.textContent = 'No face detected. Please look directly at the camera.';
+    showToast('No face detected', 'info', '📷');
+  }
+}
+
+// Draw a colored box on overlay canvas
+function drawFaceBox(ctx, canvas, name, confidence, color) {
+  const w = canvas.width;
+  const h = canvas.height;
+  // Draw center box
+  const bx = w * 0.25, by = h * 0.15, bw = w * 0.5, bh = h * 0.65;
+  ctx.strokeStyle = color === 'green' ? '#00e676' : '#ff6b6b';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(bx, by, bw, bh);
+  // Label background
+  ctx.fillStyle = color === 'green' ? '#00e676' : '#ff6b6b';
+  ctx.fillRect(bx, by - 30, bw, 30);
+  // Label text
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 14px DM Sans, sans-serif';
+  const label = confidence > 0 ? name + '  ' + Math.round(confidence) + '%' : name;
+  ctx.fillText(label, bx + 8, by - 10);
+  // Clear after 2 seconds
+  setTimeout(() => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, 2000);
+}
+
+// Simulation fallback when backend is offline
+function simulateRecognition(subject, overlayCanvas, video) {
+  const status = document.getElementById('cam-status');
+  const ctx = overlayCanvas.getContext('2d');
+  ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+  const student = DB.students.find(s => s.id === DB.currentUser?.id);
+  if (student && !sessionMarked.has(student.id)) {
+    sessionMarked.add(student.id);
+    const confidence = (88 + Math.random() * 10).toFixed(1);
+
+    DB.attendance_log.unshift({
+      date: new Date().toISOString().split('T')[0],
+      student: student.id,
+      subject: subject,
+      status: 'Present',
+      by: 'AI Face Recognition (Sim)'
+    });
+
+    addRecognizedCard({ name: student.name, time: new Date().toLocaleTimeString('en-IN'), conf: confidence });
+    document.getElementById('ai-marked-count').textContent = sessionMarked.size;
+    drawFaceBox(ctx, overlayCanvas, student.name, parseFloat(confidence), 'green');
+    showToast('Simulated: ' + student.name + ' marked present', 'success', '🤖');
+    status.textContent = 'Simulation mode — Start Flask backend for real AI recognition.';
+  } else {
+    unknownCount++;
+    document.getElementById('ai-unknown-count').textContent = unknownCount;
+    drawFaceBox(ctx, overlayCanvas, 'Unknown', 0, 'red');
+    status.textContent = 'Simulation: Unknown face or already marked today.';
+  }
+}
+
+// Auto mode — capture every 3 seconds
+function toggleAutoMode() {
+  const btn = document.getElementById('btn-auto');
+  const autoStatus = document.getElementById('auto-status');
+
+  if (!camStream) {
+    showToast('Start camera first!', 'error', '❌');
+    return;
+  }
+
+  autoModeOn = !autoModeOn;
+  if (autoModeOn) {
+    btn.textContent = '⏸ Stop Auto';
+    btn.style.color = 'var(--accent2)';
+    btn.style.borderColor = 'var(--accent2)';
+    autoStatus.style.display = 'block';
+    autoInterval = setInterval(captureAndRecognize, 3000);
+    showToast('Auto mode ON — scanning every 3 seconds', 'info', '⚡');
+  } else {
+    btn.textContent = '⚡ Auto Mode';
+    btn.style.color = 'var(--text2)';
+    btn.style.borderColor = 'var(--border2)';
+    autoStatus.style.display = 'none';
+    clearInterval(autoInterval);
+    showToast('Auto mode OFF', 'info', '⏸');
+  }
+}
+
+// Stop camera completely
+function stopCamera() {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  clearInterval(autoInterval);
+  autoModeOn = false;
+
+  const video = document.getElementById('cam-video');
+  const placeholder = document.getElementById('cam-placeholder');
+  const scanLine = document.getElementById('scan-line');
+  const overlayCanvas = document.getElementById('cam-overlay-canvas');
+  const autoStatus = document.getElementById('auto-status');
+  const btn = document.getElementById('btn-auto');
+
+  video.style.display = 'none';
+  overlayCanvas.style.display = 'none';
+  placeholder.style.display = 'flex';
+  scanLine.style.display = 'none';
+  autoStatus.style.display = 'none';
+  btn.textContent = '⚡ Auto Mode';
+
+  document.getElementById('btn-start-cam').textContent = '📷 Start Camera';
+  document.getElementById('btn-start-cam').style.opacity = '1';
+  document.getElementById('btn-recognize').disabled = true;
+  document.getElementById('btn-recognize').style.opacity = '0.4';
+  document.getElementById('cam-status').textContent = 'Camera stopped. Click Start Camera to begin again.';
+
+  showToast('Camera stopped', 'info', '⏹');
+}
+
+// Add recognized card to the list
+function addRecognizedCard(rec) {
+  const list = document.getElementById('recognized-list');
+  const initials = getInitials(rec.name);
+  const card = document.createElement('div');
+  card.className = 'recognized-card fade-in';
+  card.innerHTML =
+    '<div class="rec-avatar">' + initials + '</div>' +
+    '<div class="rec-info">' +
+      '<div class="rec-name">' + rec.name + '</div>' +
+      '<div class="rec-time">Marked at ' + rec.time + ' &nbsp;|&nbsp; Conf: ' + rec.conf + '%</div>' +
+    '</div>' +
+    '<div class="rec-check">✓</div>';
+  list.prepend(card);
+}
+
+// Reset everything
+function resetCamera() {
+  stopCamera();
+  sessionMarked.clear();
+  scanCount = 0;
+  unknownCount = 0;
+  document.getElementById('recognized-list').innerHTML = '';
+  document.getElementById('ai-marked-count').textContent = '0';
+  document.getElementById('ai-unknown-count').textContent = '0';
+  document.getElementById('ai-scan-count').textContent = '0';
+  document.getElementById('cam-status').textContent = 'Reset complete. Click Start Camera to begin.';
+  showToast('Reset complete', 'info', '↺');
+}
+
+// Legacy stub — keep for compatibility
+function startAIAttendance() { startCamera(); }
+
+// ===================================================
+// ADMIN DASHBOARD
+// ===================================================
+function initAdminDashboard() {
+  const total = DB.students.length;
+  const avgAtt = (DB.students.reduce((a,b) => a + b.att, 0) / total).toFixed(1);
+  const alerts = DB.students.filter(s => s.att < 75).length;
+  document.getElementById('a-total-students').textContent = total;
+  document.getElementById('a-avg-att').textContent = `${avgAtt}%`;
+  document.getElementById('a-alert-count').textContent = alerts;
+  document.getElementById('a-notice-count').textContent = DB.notices.length;
+  document.getElementById('a-att-trend').textContent = avgAtt >= 80 ? '↑ Good standing' : '↓ Needs attention';
+
+  // Campus Attendance Chart
+  makeChart('admin-att-chart', {
+    type: 'bar',
+    data: {
+      labels: DB.students.map(s => s.name.split(' ')[0]),
+      datasets: [{
+        label: 'Attendance %',
+        data: DB.students.map(s => s.att),
+        backgroundColor: DB.students.map(s => s.att < 75 ? 'rgba(255,107,107,0.7)' : s.att < 85 ? 'rgba(255,179,0,0.7)' : 'rgba(0,230,118,0.7)'),
+        borderRadius: 6,
+      }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ x:{ ticks:{ color:'#8892a4', maxRotation:45 }, grid:{ color:'rgba(255,255,255,0.04)' } }, y:{ ticks:{ color:'#8892a4' }, grid:{ color:'rgba(255,255,255,0.04)' }, min:0, max:100 } } }
+  });
+
+  // Dept Chart
+  const depts = {};
+  DB.students.forEach(s => { depts[s.dept] = depts[s.dept] || []; depts[s.dept].push(s.att); });
+  const deptLabels = Object.keys(depts);
+  const deptAvgs = deptLabels.map(d => (depts[d].reduce((a,b)=>a+b,0)/depts[d].length).toFixed(1));
+  makeChart('dept-chart', {
+    type: 'doughnut',
+    data: {
+      labels: deptLabels,
+      datasets: [{ data: deptAvgs, backgroundColor: ['#6c63ff','#00d4ff','#00e676','#ffb300','#f472b6'], borderWidth: 0 }]
+    },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ color:'#8892a4', font:{ size:11 }, padding:12 } } }, cutout:'65%' }
+  });
+
+  // Alerts table
+  const tbody = document.getElementById('a-alerts-body');
+  tbody.innerHTML = '';
+  DB.students.filter(s => s.att < 75).forEach(s => {
+    tbody.innerHTML += `<tr>
+      <td style="display:flex;align-items:center;gap:0.5rem;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ff8e53);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${getInitials(s.name)}</div>${s.name}</td>
+      <td>${s.id}</td><td>${s.dept}</td>
+      <td><span class="att-pct low">${s.att}%</span></td>
+      <td><button class="btn-sm btn-view" onclick="showToast('Sending alert to ${s.name}...','info','📧')">Send Alert</button></td>
+    </tr>`;
+  });
+  renderAdminStudents();
+}
+
+function renderAdminStudents(filter) {
+  const tbody = document.getElementById('a-students-body');
+  if (!tbody) return;
+  const students = filter ? DB.students.filter(s => s.name.toLowerCase().includes(filter) || s.id.toLowerCase().includes(filter)) : DB.students;
+  document.getElementById('student-count-label').textContent = `${students.length} of ${DB.students.length} students`;
+  tbody.innerHTML = '';
+  students.forEach((s, i) => {
+    const attCls = getAttClass(s.att);
+    tbody.innerHTML += `<tr>
+      <td style="display:flex;align-items:center;gap:0.5rem;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#00d4ff);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;">${getInitials(s.name)}</div>${s.name}</td>
+      <td>${s.id}</td>
+      <td>${s.email}</td>
+      <td>${s.dept}</td>
+      <td><span class="att-pct ${attCls}">${s.att}%</span></td>
+      <td style="color:${s.cgpa>=8?'var(--green)':s.cgpa>=7?'var(--accent2)':'var(--amber)'};font-weight:600;">${s.cgpa}</td>
+      <td style="display:flex;gap:0.4rem;">
+        <button class="btn-sm btn-edit" onclick="editStudent(${i})">✏️ Edit</button>
+        <button class="btn-sm btn-delete" onclick="deleteStudent(${i})">🗑 Del</button>
+      </td>
+    </tr>`;
+  });
+}
+
+function filterStudents() {
+  const q = document.getElementById('admin-search').value.toLowerCase();
+  renderAdminStudents(q);
+}
+
+function editStudent(i) {
+  const s = DB.students[i];
+  document.getElementById('m-name').value = s.name;
+  document.getElementById('m-id').value = s.id;
+  document.getElementById('m-email').value = s.email;
+  document.getElementById('add-student-modal').style.display = 'flex';
+  document.querySelector('#add-student-modal h3').textContent = '✏️ Edit Student';
+  document.querySelector('#add-student-modal .btn-save').onclick = () => {
+    DB.students[i].name = document.getElementById('m-name').value;
+    DB.students[i].email = document.getElementById('m-email').value;
+    document.getElementById('add-student-modal').style.display = 'none';
+    renderAdminStudents();
+    showToast('Student updated!', 'success', '✅');
+  };
+}
+
+function deleteStudent(i) {
+  if (!confirm(`Delete ${DB.students[i].name}?`)) return;
+  DB.students.splice(i, 1);
+  renderAdminStudents();
+  showToast('Student deleted', 'info', '🗑');
+}
+
+function renderAdminAttendance() {
+  const tbody = document.getElementById('a-att-body');
+  tbody.innerHTML = '';
+  DB.attendance_log.forEach(log => {
+    const cls = { Present:'att-present', Absent:'att-absent', Late:'att-late' }[log.status];
+    const student = DB.students.find(s => s.id === log.student);
+    tbody.innerHTML += `<tr>
+      <td>${formatDate(log.date)}</td>
+      <td>${student ? student.name : log.student}</td>
+      <td>${log.subject}</td>
+      <td class="${cls}">${log.status}</td>
+      <td>${log.by}</td>
+    </tr>`;
+  });
+}
+
+function renderAdminMarks() {
+  const tbody = document.getElementById('a-marks-body');
+  tbody.innerHTML = '';
+  DB.students.forEach(s => {
+    const m = DB.marks[s.id] || {};
+    const a = avg(m);
+    tbody.innerHTML += `<tr>
+      <td>${s.name}</td>
+      <td>${m.maths||'-'}</td><td>${m.physics||'-'}</td><td>${m.cs||'-'}</td>
+      <td>${m.dsa||'-'}</td><td>${m.oops||'-'}</td><td>${m.dbms||'-'}</td>
+      <td style="font-weight:600;color:var(--accent2)">${a}</td>
+      <td style="font-weight:600;color:var(--green)">${getGrade(parseFloat(a))}</td>
+    </tr>`;
+  });
+}
+
+function renderAlerts() {
+  const container = document.getElementById('a-alerts-full');
+  const lowStudents = DB.students.filter(s => s.att < 75);
+  container.innerHTML = '';
+  lowStudents.forEach(s => {
+    container.innerHTML += `
+      <div class="warning-alert" style="margin-bottom:1rem;">
+        <div class="warn-icon">⚠️</div>
+        <div class="warn-text">
+          <h4>${s.name} — ${s.att}% Attendance (${s.dept})</h4>
+          <p>Student ID: ${s.id} · Current CGPA: ${s.cgpa} · <strong style="color:var(--accent3)">Risk of detention!</strong></p>
+          <p style="margin-top:0.25rem;font-size:0.8rem;color:var(--accent2)">🤖 AI: Student needs ${Math.ceil((0.75*(s.att/100*100+20) - s.att/100*100)/0.25)} more classes to reach 75% threshold.</p>
+        </div>
+        <button class="btn-sm btn-view" onclick="showToast('Alert email sent to ${s.name}!','success','📧')">Send Alert</button>
+      </div>`;
+  });
+  if (!lowStudents.length) container.innerHTML = '<div style="text-align:center;color:var(--green);padding:3rem;">✅ All students have attendance above 75%!</div>';
+}
+
+function openAddStudentModal() {
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-id').value = '';
+  document.getElementById('m-email').value = '';
+  document.querySelector('#add-student-modal h3').textContent = '👤 Add New Student';
+  document.querySelector('#add-student-modal .btn-save').onclick = addStudent;
+  document.getElementById('add-student-modal').style.display = 'flex';
+}
+
+function addStudent() {
+  const name = document.getElementById('m-name').value.trim();
+  const id = document.getElementById('m-id').value.trim();
+  const email = document.getElementById('m-email').value.trim();
+  const dept = document.getElementById('m-dept').value;
+  const sem = parseInt(document.getElementById('m-sem').value);
+  if (!name || !id || !email) { showToast('Fill all fields', 'error', '❌'); return; }
+  DB.students.push({ id, name, email, pass:'student123', dept, sem, att: Math.floor(70 + Math.random()*25), cgpa: parseFloat((6 + Math.random()*3).toFixed(1)) });
+  DB.marks[id] = { maths:70, physics:72, cs:75, dsa:68, oops:73, dbms:71 };
+  document.getElementById('add-student-modal').style.display = 'none';
+  renderAdminStudents();
+  showToast(`${name} added successfully!`, 'success', '✅');
+}
+
+function openMarksModal() { showToast('Marks editing — select a student row to edit', 'info', '📝'); }
+function closeModal(e, id) { if (e.target.id === id) document.getElementById(id).style.display = 'none'; }
+
+// ===================================================
+// NOTIFICATIONS
+// ===================================================
+function initNotifPanel(student) {
+  const items = document.getElementById('notif-items');
+  const notifications = [
+    { text: `<strong>AI Attendance</strong> marked for today's DSA class at 9:00 AM`, time: '9:02 AM' },
+    { text: `<strong>New Notice:</strong> End semester exam schedule released`, time: '11:30 AM' },
+    { text: `<strong>Assignment Due:</strong> DSA - Binary Tree Implementation in 2 days`, time: '2:00 PM' },
+  ];
+  if (student.att < 75) notifications.unshift({ text: `<strong style="color:#ff6b6b">⚠️ Warning:</strong> Your attendance is ${student.att}% — below minimum!`, time: 'Just now' });
+  items.innerHTML = notifications.map(n => `
+    <div class="notif-item">
+      <div class="notif-dot"></div>
+      <div>
+        <div class="notif-item-text">${n.text}</div>
+        <div class="notif-item-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('notif-count').textContent = notifications.length;
+}
+
+let notifOpen = false;
+function toggleNotifPanel() {
+  const panel = document.getElementById('notif-panel');
+  notifOpen = !notifOpen;
+  panel.style.display = notifOpen ? 'block' : 'none';
+}
+
+// ===================================================
+// DOWNLOADS
+// ===================================================
+function downloadCSV(type) {
+  type = type || 'full';
+  const student = DB.currentUser;
+  let csv = '';
+  if (type === 'attendance' || type === 'full') {
+    csv = 'Date,Subject,Status,Marked By\n';
+    DB.attendance_log.filter(l => !student || l.student === student.id).forEach(l => {
+      csv += `${l.date},${l.subject},${l.status},${l.by}\n`;
+    });
+  } else if (type === 'marks') {
+    csv = 'Subject,Marks,Grade\n';
+    const marks = DB.marks[student?.id] || {};
+    const names = { maths:'Mathematics', physics:'Physics', cs:'CS Fundamentals', dsa:'Data Structures', oops:'OOPs', dbms:'DBMS' };
+    Object.entries(marks).forEach(([k,v]) => { csv += `${names[k]},${v},${getGrade(v)}\n`; });
+  } else if (type === 'assignments') {
+    csv = 'Subject,Title,Due Date,Status,Score\n';
+    DB.assignments.forEach(a => { csv += `${a.subject},${a.title},${a.due},${a.status},${a.score||'-'}\n`; });
+  } else if (type === 'students') {
+    csv = 'ID,Name,Email,Department,Semester,Attendance%,CGPA\n';
+    DB.students.forEach(s => { csv += `${s.id},${s.name},${s.email},${s.dept},${s.sem},${s.att},${s.cgpa}\n`; });
+  }
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SmartCampus_${type}_report.csv`;
+  a.click();
+  showToast('CSV downloaded!', 'success', '⬇️');
+}
+
+function downloadPDF() {
+  const student = DB.currentUser;
+  const marks = DB.marks[student?.id] || {};
+  const avgMark = avg(marks);
+  const html = `
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<style>
+  body { font-family: 'Segoe UI', sans-serif; max-width: 800px; margin: 0 auto; padding: 40px; color: #1a1a2e; }
+  h1 { font-size: 28px; color: #6c63ff; border-bottom: 3px solid #6c63ff; padding-bottom: 10px; }
+  h2 { font-size: 18px; margin-top: 30px; color: #333; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th { background: #6c63ff; color: white; padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #f9f9ff; }
+  .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .badge-good { background: #e8fdf5; color: #00b894; }
+  .badge-warn { background: #fff3e0; color: #ff9800; }
+  .badge-bad { background: #ffe5e5; color: #e53935; }
+  .header { display: flex; justify-content: space-between; align-items: center; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+  .info-card { background: #f0f0ff; border-radius: 10px; padding: 15px; }
+  .info-card .val { font-size: 24px; font-weight: 800; color: #6c63ff; }
+  .info-card .lbl { font-size: 12px; color: #666; }
+</style>
+</head><body>
+<div class="header">
+  <h1>SmartCampus+ Academic Report</h1>
+  <div style="text-align:right;font-size:13px;color:#666;">Generated: ${new Date().toLocaleDateString('en-IN')}</div>
+</div>
+<p><strong>Student:</strong> ${student?.name || 'N/A'} &nbsp;|&nbsp; <strong>ID:</strong> ${student?.id || 'N/A'} &nbsp;|&nbsp; <strong>Dept:</strong> ${student?.dept || 'N/A'} &nbsp;|&nbsp; <strong>Sem:</strong> ${student?.sem || 'N/A'}</p>
+<div class="info-grid">
+  <div class="info-card"><div class="val">${student?.att || 0}%</div><div class="lbl">Overall Attendance</div></div>
+  <div class="info-card"><div class="val">${avgMark}%</div><div class="lbl">Average Marks</div></div>
+  <div class="info-card"><div class="val">${student?.cgpa || 0}</div><div class="lbl">Current CGPA</div></div>
+  <div class="info-card"><div class="val">${getGrade(parseFloat(avgMark))}</div><div class="lbl">Overall Grade</div></div>
+</div>
+<h2>📊 Subject-wise Marks</h2>
+<table>
+  <tr><th>Subject</th><th>Marks</th><th>Grade</th><th>Status</th></tr>
+  ${Object.entries(marks).map(([k,v]) => `<tr><td>${{maths:'Mathematics',physics:'Physics',cs:'CS Fundamentals',dsa:'Data Structures',oops:'OOPs',dbms:'DBMS'}[k]}</td><td>${v}/100</td><td>${getGrade(v)}</td><td><span class="badge ${v>=75?'badge-good':v>=60?'badge-warn':'badge-bad'}">${v>=75?'Pass':'Needs Work'}</span></td></tr>`).join('')}
+</table>
+<h2>📅 Attendance Log</h2>
+<table>
+  <tr><th>Date</th><th>Subject</th><th>Status</th><th>Marked By</th></tr>
+  ${DB.attendance_log.filter(l => l.student === student?.id).map(l => `<tr><td>${formatDate(l.date)}</td><td>${l.subject}</td><td>${l.status}</td><td>${l.by}</td></tr>`).join('')}
+</table>
+<h2>📚 Assignments</h2>
+<table>
+  <tr><th>Title</th><th>Subject</th><th>Due Date</th><th>Status</th><th>Score</th></tr>
+  ${DB.assignments.map(a => `<tr><td>${a.title}</td><td>${a.subject}</td><td>${formatDate(a.due)}</td><td>${a.status}</td><td>${a.score||'-'}</td></tr>`).join('')}
+</table>
+<p style="margin-top:40px;font-size:11px;color:#999;text-align:center;">This report is system-generated by SmartCampus+ AI Campus Management System. For queries, contact the academic office.</p>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SmartCampus_Academic_Report_${student?.id || 'report'}.html`;
+  a.click();
+  showToast('PDF Report downloaded! Open the HTML file to print as PDF.', 'success', '⬇️');
+}
+
+// ===================================================
+// BOOT
+// ===================================================
+window.addEventListener('load', () => {
+  // Hide all screens initially
+  document.querySelectorAll('.screen').forEach(s => {
+    s.style.display = 'none';
+    s.classList.remove('active');
+  });
+
+  // Enter key triggers login
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const loginScreen = document.getElementById('screen-login');
+      const signupScreen = document.getElementById('screen-signup');
+      if (loginScreen && loginScreen.style.display !== 'none') doLogin();
+      else if (signupScreen && signupScreen.style.display !== 'none') doSignup();
+    }
+  });
+
+  // Show loading briefly then reveal login
+  setTimeout(() => {
+    document.getElementById('loading-screen').style.display = 'none';
+    showScreen('login');
+  }, 1500);
+});
+
+// Quick-fill demo credentials
+function fillDemo(role) {
+  if (role === 'student') {
+    document.getElementById('login-email').value = 'student@campus.edu';
+    document.getElementById('login-pass').value = 'student123';
+    document.getElementById('login-role').value = 'student';
+    showToast('Student credentials filled! Click Sign In.', 'info', '👨‍🎓');
+  } else {
+    document.getElementById('login-email').value = 'admin@campus.edu';
+    document.getElementById('login-pass').value = 'admin123';
+    document.getElementById('login-role').value = 'admin';
+    showToast('Admin credentials filled! Click Sign In.', 'info', '🛡️');
+  }
+}
+</script>
+</body>
+</html>
